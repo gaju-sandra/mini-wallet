@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'accounts_page.dart';
+import 'activity_page.dart';
 import 'api.dart';
 import 'home_page.dart';
 import 'models.dart';
-
+import 'send_page.dart';
 // Loads the data, and holds the four pages and the menu at the bottom
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -87,8 +88,15 @@ class _MainScreenState extends State<MainScreen> {
           sendFrom: sendFrom,
         ),
       1 => AccountsPage(accounts: accounts, sendFrom: sendFrom),
-      2 => const Center(child: Text('Send page')), // step 4
-      _ => const Center(child: Text('Activity page')), // step 5
+           2 => SendPage(
+          accounts: accounts,
+          fromId: fromId ?? accounts.first.id,
+          onDone: () {
+            openTab(3);
+            load(); // shows the new balances
+          },
+        ),
+      _ => ActivityPage(accounts: accounts, transfers: transfers),
     };
   }
 

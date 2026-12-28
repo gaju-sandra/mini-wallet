@@ -28,3 +28,17 @@ Future<List<Transfer>> fetchTransfers() async {
   final list = await _getList('/transfers');
   return [for (final item in list) Transfer.fromJson(item)];
 }
+
+// Sends one transfer. Gives back null if it worked, or the reason if it was rejected.
+Future<String?> sendTransfer(String from, String to, int amount) async {
+  final response = await client
+      .post(
+        Uri.parse('$apiUrl/transfers'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'from': from, 'to': to, 'amount': amount}),
+      )
+      .timeout(const Duration(seconds: 10));
+  if (response.statusCode == 201) return null;
+  if (response.statusCode == 400) return jsonDecode(response.body)['error'];
+  throw Exception('The server answered ${response.statusCode}');
+}

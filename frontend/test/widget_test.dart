@@ -10,6 +10,12 @@ import 'package:http/testing.dart';
 // Answers like the real API, so the tests do not need the server
 http.Client fakeApi() {
   return MockClient((request) async {
+    if (request.method == 'POST') {
+      final amount = jsonDecode(request.body)['amount'];
+      return amount > 100000
+          ? http.Response(jsonEncode({'error': 'Insufficient balance'}), 400)
+          : http.Response('{}', 201);
+    }
     if (request.url.path == '/accounts') {
       return http.Response(
         jsonEncode([
@@ -35,6 +41,15 @@ Future<void> openApp(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(const MiniWalletApp());
   await tester.tap(find.text('Start'));
+  await tester.pumpAndSettle();
+}
+
+// Opens the Send page and fills the form
+Future<void> fillForm(WidgetTester tester, String to, String amount) async {
+  await tester.tap(find.byIcon(Icons.send_outlined));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('to')), to);
+  await tester.enterText(find.byKey(const Key('amount')), amount);
   await tester.pumpAndSettle();
 }
 
@@ -66,5 +81,41 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Total balance'), findsOneWidget);
+  });
+
+  testWidgets('sends money and shows it in activity', (tester) async {
+    client = fakeApi();
+    await openApp(tester);
+    await fillForm(tester, '1000123402', '20000');
+    expect(find.text('20,200 RWF'), findsOneWidget);
+    await tester.tap(find.text('Review transfer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm and send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Money sent'), findsOneWidget);
+    await tester.tap(find.text('View activity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aline Uwase to Jean Bosco Habimana'), findsOneWidget);
+  });
+
+  testWidgets('shows why the server rejected a transfer', (tester) async {
+    client = fakeApi();
+    await openApp(tester);
+    await fillForm(tester, '1000123402', '900000');
+    await tester.tap(find.text('Review transfer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm and send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Insufficient balance'), findsOneWidget);
+  });
+
+  testWidgets('the form checks the fields before review', (tester) async {
+    client = fakeApi();
+    await openApp(tester);
+    await fillForm(tester, '1000123401', '0');
+    await tester.tap(find.text('Review transfer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sender and receiver are the same account'), findsOneWidget);
+    expect(find.text('Amount must be greater than zero'), findsOneWidget);
   });
 }

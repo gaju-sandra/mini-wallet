@@ -39,3 +39,6 @@ String rwf(int amount) {
 String initials(String name) {
   return name.split(' ').take(2).map((word) => word[0]).join();
 }
+
+// The same fee rule as the backend. The app only uses it to show the fee early.
+int calculateFee(int amount) => amount > 10000 ? amount ~/ 100 : 0;
