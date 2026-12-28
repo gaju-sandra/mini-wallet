@@ -55,6 +55,20 @@ flutter run
 
 `adb reverse` lets the phone reach the API on the computer. `flutter test` runs the app's tests.
 
+## Run with Docker
+
+In the `backend` folder:
+
+```
+docker build -t mini-wallet .
+docker run --rm mini-wallet npm start
+docker run --rm -p 4000:4000 mini-wallet
+```
+
+The second command prints the Part A report. The third one starts the API on http://localhost:4000.
+
+GitHub Actions checks the types, runs the backend tests and builds the Docker image on every push.
+
 ## Rules
 
 - A transfer is rejected if an account does not exist, the amount is zero or negative, the sender and receiver are the same, or the sender cannot pay the amount plus the fee.
@@ -75,4 +89,3 @@ flutter run
 - Add login, so customers only see and use their own account.
 - Add automated tests for the API and the CSV reader.
 - Report broken CSV rows clearly.
-- Run the tests automatically with GitHub Actions.
