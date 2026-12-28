@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
-// Holds the four pages and the menu at the bottom
+import 'accounts_page.dart';
+import 'api.dart';
+import 'home_page.dart';
+import 'models.dart';
+
+// Loads the data, and holds the four pages and the menu at the bottom
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -10,22 +15,93 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int tab = 0;
+  String? fromId; // the account chosen to send money from
+  List<Account> accounts = [];
+  List<Transfer> transfers = [];
+  bool loading = true;
+  bool failed = false;
 
-  // We will replace these with the real pages
-  final pages = const [
-    Center(child: Text('Home page')),
-    Center(child: Text('Accounts page')),
-    Center(child: Text('Send page')),
-    Center(child: Text('Activity page')),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  // Gets the newest data from the API
+  Future<void> load() async {
+    try {
+      final newAccounts = await fetchAccounts();
+      final newTransfers = await fetchTransfers();
+      if (!mounted) return;
+      setState(() {
+        accounts = newAccounts;
+        transfers = newTransfers;
+        loading = false;
+        failed = false;
+      });
+    } catch (error) {
+      debugPrint('Could not load: $error');
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        failed = true;
+      });
+    }
+  }
+
+  void openTab(int index) => setState(() => tab = index);
+
+  void sendFrom(String accountId) {
+    setState(() {
+      fromId = accountId;
+      tab = 2;
+    });
+  }
+
+  Widget buildPage() {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (failed) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Could not reach the server'),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () {
+                setState(() => loading = true);
+                load();
+              },
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+    return switch (tab) {
+      0 => HomePage(
+          accounts: accounts,
+          transfers: transfers,
+          openAccounts: () => openTab(1),
+          openActivity: () => openTab(3),
+          sendFrom: sendFrom,
+        ),
+      1 => AccountsPage(accounts: accounts, sendFrom: sendFrom),
+      2 => const Center(child: Text('Send page')), // step 4
+      _ => const Center(child: Text('Activity page')), // step 5
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: pages[tab]),
+      body: SafeArea(
+        // Pull down to load the newest data
+        child: RefreshIndicator(onRefresh: load, child: buildPage()),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (index) => setState(() => tab = index),
+        onDestinationSelected: openTab,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.people_outline), label: 'Accounts'),

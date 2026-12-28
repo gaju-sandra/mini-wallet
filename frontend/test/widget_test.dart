@@ -1,16 +1,70 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frontend/api.dart';
 import 'package:frontend/main.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+// Answers like the real API, so the tests do not need the server
+http.Client fakeApi() {
+  return MockClient((request) async {
+    if (request.url.path == '/accounts') {
+      return http.Response(
+        jsonEncode([
+          {'id': '1000123401', 'name': 'Aline Uwase', 'balance': 250000},
+          {'id': '1000123402', 'name': 'Jean Bosco Habimana', 'balance': 15000},
+        ]),
+        200,
+      );
+    }
+    return http.Response(
+      jsonEncode([
+        {'from': '1000123401', 'to': '1000123402', 'amount': 20000, 'fee': 200, 'reason': null},
+      ]),
+      200,
+    );
+  });
+}
+
+// Opens the app on a phone-sized screen and presses Start
+Future<void> openApp(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(360, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const MiniWalletApp());
+  await tester.tap(find.text('Start'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Start opens the home page and the menu changes pages', (tester) async {
-    await tester.pumpWidget(const MiniWalletApp());
+  testWidgets('home shows the totals from the API', (tester) async {
+    client = fakeApi();
+    await openApp(tester);
+    expect(find.text('265,000 RWF'), findsOneWidget);
+    expect(find.text('200 RWF'), findsOneWidget);
+  });
 
-    await tester.tap(find.text('Start'));
+  testWidgets('accounts can be searched', (tester) async {
+    client = fakeApi();
+    await openApp(tester);
+    await tester.tap(find.byIcon(Icons.people_outline).last);
     await tester.pumpAndSettle();
-    expect(find.text('Home page'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'aline');
+    await tester.pumpAndSettle();
+    expect(find.text('Aline Uwase'), findsOneWidget);
+    expect(find.text('Jean Bosco Habimana'), findsNothing);
+  });
 
-    await tester.tap(find.text('Accounts'));
+  testWidgets('shows a message when the server is off, then recovers', (tester) async {
+    client = MockClient((request) async => throw http.ClientException('off'));
+    await openApp(tester);
+    expect(find.text('Could not reach the server'), findsOneWidget);
+
+    client = fakeApi();
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
-    expect(find.text('Accounts page'), findsOneWidget);
+    expect(find.text('Total balance'), findsOneWidget);
   });
 }
