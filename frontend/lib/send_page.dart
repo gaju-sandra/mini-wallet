@@ -5,6 +5,9 @@ import 'models.dart';
 import 'review_page.dart';
 import 'widgets.dart';
 
+// The last choice in the receiver list. It opens a box to type a number.
+const otherAccount = 'other';
+
 class SendPage extends StatefulWidget {
   const SendPage({super.key, required this.accounts, required this.fromId, required this.onDone});
   final List<Account> accounts;
@@ -20,6 +23,7 @@ class _SendPageState extends State<SendPage> {
   final toController = TextEditingController();
   final amountController = TextEditingController();
   late String fromId = widget.fromId;
+  String? receiver; // an account number, or otherAccount
 
   @override
   void dispose() {
@@ -43,6 +47,14 @@ class _SendPageState extends State<SendPage> {
     return null;
   }
 
+  void changeSender(String? id) {
+    setState(() {
+      fromId = id!;
+      // The sender cannot also be the receiver
+      if (receiver == fromId) receiver = null;
+    });
+  }
+
   Future<void> review() async {
     // Stops here and shows the errors if a field is wrong
     if (!formKey.currentState!.validate()) return;
@@ -52,7 +64,7 @@ class _SendPageState extends State<SendPage> {
         builder: (context) => ReviewPage(
           accounts: widget.accounts,
           fromId: fromId,
-          toId: toController.text.trim(),
+          toId: receiver == otherAccount ? toController.text.trim() : receiver!,
           amount: int.parse(amountController.text),
         ),
       ),
@@ -84,20 +96,41 @@ class _SendPageState extends State<SendPage> {
               for (final account in widget.accounts)
                 DropdownMenuItem(value: account.id, child: Text(account.name)),
             ],
-            onChanged: (id) => setState(() => fromId = id!),
+            onChanged: changeSender,
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            key: const Key('to'),
-            controller: toController,
-            validator: checkReceiver,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              labelText: 'To account number',
-              hintText: '1000123402',
+          // A new key makes a new list when the sender changes
+          KeyedSubtree(
+            key: ValueKey(fromId),
+            child: DropdownButtonFormField<String>(
+              key: const Key('receiver'),
+              initialValue: receiver,
+              isExpanded: true,
+              validator: (id) => id == null ? 'Choose who receives the money' : null,
+              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'To'),
+              items: [
+                for (final account in widget.accounts)
+                  if (account.id != fromId)
+                    DropdownMenuItem(value: account.id, child: Text(account.name)),
+                const DropdownMenuItem(value: otherAccount, child: Text('Other account number')),
+              ],
+              onChanged: (id) => setState(() => receiver = id),
             ),
           ),
+          if (receiver == otherAccount) ...[
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('to'),
+              controller: toController,
+              validator: checkReceiver,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Account number',
+                hintText: '1000123499',
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           TextFormField(
             key: const Key('amount'),

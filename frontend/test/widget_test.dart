@@ -48,7 +48,13 @@ Future<void> openApp(WidgetTester tester) async {
 Future<void> fillForm(WidgetTester tester, String to, String amount) async {
   await tester.tap(find.byIcon(Icons.send_outlined));
   await tester.pumpAndSettle();
-  await tester.enterText(find.byKey(const Key('to')), to);
+   // Jean Bosco is in the list. Any other number is typed.
+  final inList = to == '1000123402';
+  await tester.tap(find.byKey(const Key('receiver')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(inList ? 'Jean Bosco Habimana' : 'Other account number').last);
+  await tester.pumpAndSettle();
+  if (!inList) await tester.enterText(find.byKey(const Key('to')), to);
   await tester.enterText(find.byKey(const Key('amount')), amount);
   await tester.pumpAndSettle();
 }

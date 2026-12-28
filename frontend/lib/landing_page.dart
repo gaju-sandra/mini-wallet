@@ -48,10 +48,7 @@ class LandingPage extends StatelessWidget {
                     style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Pay at the market or help family. See the fee before you send.',
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
+                  
                   const SizedBox(height: 24),
                   FilledButton(
                     style: FilledButton.styleFrom(
