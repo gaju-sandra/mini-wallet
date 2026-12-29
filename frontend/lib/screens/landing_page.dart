@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'main_screen.dart';
-import 'theme.dart';
+import '../core/theme.dart';
 
 // The first screen: a full picture and one button
 class LandingPage extends StatelessWidget {

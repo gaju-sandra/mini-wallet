@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'accounts_page.dart';
 import 'activity_page.dart';
-import 'api.dart';
+import '../services/api.dart';
 import 'home_page.dart';
-import 'models.dart';
+import '../models/models.dart';
 import 'send_page.dart';
 // Loads the data, and holds the four pages and the menu at the bottom
 class MainScreen extends StatefulWidget {

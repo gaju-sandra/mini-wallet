@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'models.dart';
+import '../models/models.dart';
 import 'review_page.dart';
-import 'widgets.dart';
+import '../widgets/widgets.dart';
 
 // The last choice in the receiver list. It opens a box to type a number.
 const otherAccount = 'other';

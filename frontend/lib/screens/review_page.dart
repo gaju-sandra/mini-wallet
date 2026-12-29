@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'api.dart';
-import 'models.dart';
-import 'theme.dart';
-import 'widgets.dart';
+import '../services/api.dart';
+import '../models/models.dart';
+import '../core/theme.dart';
+import '../widgets/widgets.dart';
 
 // Shows the transfer before sending it, then shows the result
 class ReviewPage extends StatefulWidget {

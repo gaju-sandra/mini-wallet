@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'landing_page.dart';
-import 'theme.dart';
+import 'screens/landing_page.dart';
+import 'core/theme.dart';
 
 void main() => runApp(const MiniWalletApp());
 

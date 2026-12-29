@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'models.dart';
-import 'widgets.dart';
+import '../models/models.dart';
+import '../widgets/widgets.dart';
 
 class AccountsPage extends StatefulWidget {
   const AccountsPage({super.key, required this.accounts, required this.sendFrom});

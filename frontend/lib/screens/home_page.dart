@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'models.dart';
-import 'theme.dart';
-import 'widgets.dart';
+import '../models/models.dart';
+import '../core/theme.dart';
+import '../widgets/widgets.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({

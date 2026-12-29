@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'models.dart';
-import 'theme.dart';
+import '../models/models.dart';
+import '../core/theme.dart';
 
 // The big title at the top of a page
 class PageTitle extends StatelessWidget {
