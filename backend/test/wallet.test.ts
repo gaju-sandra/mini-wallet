@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculateFee, processTransfer, type Account } from "../src/wallet.ts";
+import { calculateFee, processTransfer, type Account } from "../src/services/wallet.ts";
 
 // Fresh accounts for each test: A has 50,000 RWF and B has 0
 function makeAccounts(): Map<string, Account> {

@@ -1,6 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from "express";
-import { loadAccounts } from "./csv.ts";
-import { processTransfer } from "./wallet.ts";
+import { loadAccounts } from "./utils/csv.ts";
+import { processTransfer } from "./services/wallet.ts";
 
 const app = express();
 const port: number = Number(process.env.PORT ?? 4000);

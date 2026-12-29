@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Account, Transfer } from "./wallet.ts";
+import type { Account, Transfer } from "../services/wallet.ts";
 
 // Reads a CSV file, skips the header, and returns each row as a list of values
 function readRows(path: string): string[][] {

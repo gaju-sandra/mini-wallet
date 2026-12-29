@@ -1,5 +1,5 @@
-import { loadAccounts, loadTransfers } from "./csv.ts";
-import { processTransfer } from "./wallet.ts";
+import { loadAccounts, loadTransfers } from "./utils/csv.ts";
+import { processTransfer } from "./services/wallet.ts";
 
 const accounts = loadAccounts("data/accounts.csv");
 const transfers = loadTransfers("data/transfers.csv");
